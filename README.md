@@ -5,8 +5,6 @@ LLVM toolchain.
 
 - Every git source of packages and toolchain is built from the latest commit of
   its branch at build time.
-- The `-march` and `-mtune` values in `scripts/defaults.env` are applied to
-  runtimes and packages.
 - The build system uses CMake's ExternalProject module as shipped, extended
   through its public API.
 
