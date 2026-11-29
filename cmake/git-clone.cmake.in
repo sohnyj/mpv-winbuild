@@ -44,7 +44,7 @@ foreach(attempt RANGE 1 3)
     endif()
 endforeach()
 if(NOT result EQUAL 0)
-    message(FATAL_ERROR "Failed to clone repository: '${repository}'")
+    message(FATAL_ERROR "Failed to clone repository for '@name@': ${repository}")
 endif()
 
 execute_process(

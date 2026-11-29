@@ -49,4 +49,4 @@ if(NOT llvm_package_version MATCHES "^[0-9]+:${LLVM_VERSION}\\.[0-9]+\\.[0-9]+~\
     message(FATAL_ERROR "llvm-${LLVM_VERSION} ${llvm_package_version} is not from an apt.llvm.org release suite")
 endif()
 set(LLVM_COMMIT "${CMAKE_MATCH_1}")
-message(STATUS "llvm-${LLVM_VERSION} ${llvm_package_version}")
+message(STATUS "LLVM package: ${llvm_package_version}")
