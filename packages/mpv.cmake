@@ -69,7 +69,7 @@ ExternalProject_Add(mpv
         -Dzimg=enabled
         -Dzlib=enabled
     BUILD_COMMAND ${MESON_EXECUTABLE} compile -C <BINARY_DIR>
-    INSTALL_COMMAND ${MESON_EXECUTABLE} install -C <BINARY_DIR> --no-rebuild --tags runtime
+    INSTALL_COMMAND ${MESON_EXECUTABLE} install -C <BINARY_DIR> --tags runtime
     LOG_DOWNLOAD 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
     LOG_MERGED_STDOUTERR 1 LOG_OUTPUT_ON_FAILURE 1
 )
