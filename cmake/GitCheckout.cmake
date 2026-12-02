@@ -84,7 +84,7 @@ endif()
 if(ACTION STREQUAL "update")
     # An unreachable remote leaves the checkout at the commits it has.
     execute_process(
-        COMMAND "${GIT_EXECUTABLE}" fetch --filter=tree:0 --no-recurse-submodules
+        COMMAND "${GIT_EXECUTABLE}" fetch --no-recurse-submodules
         WORKING_DIRECTORY "${SOURCE_DIR}"
         RESULT_VARIABLE result
     )
