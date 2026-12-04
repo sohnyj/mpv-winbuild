@@ -33,8 +33,14 @@ release_dir="${base_dir}/release"
 
 # First nine characters of the commit of <source> in revisions.txt.
 revision() {
-  awk -v source="$1" '$1 == source { print substr($2, 1, 9) }' \
-    "${build_dir}/revisions.txt"
+  local commit
+  commit="$(awk -v source="$1" '$1 == source { print substr($2, 1, 9) }' \
+    "${build_dir}/revisions.txt")"
+  if [[ -z "${commit}" ]]; then
+    echo "No commit of $1 in ${build_dir}/revisions.txt" >&2
+    exit 1
+  fi
+  echo "${commit}"
 }
 
 build_name="${TARGET_TRIPLE%%-*}-${march#x86-64-}"

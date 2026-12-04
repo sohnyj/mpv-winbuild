@@ -21,20 +21,33 @@ endif()
 set(commit_file "${STAMP_DIR}/${NAME}-commit.txt")
 
 # git_output(<variable> <git argument>...): trimmed output of git in the
-# checkout, or an empty string when git fails.
+# checkout. A failing git stops the script.
 function(git_output variable)
     execute_process(
         COMMAND "${GIT_EXECUTABLE}" ${ARGN}
         WORKING_DIRECTORY "${SOURCE_DIR}"
         OUTPUT_VARIABLE output
         OUTPUT_STRIP_TRAILING_WHITESPACE
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    set(${variable} "${output}" PARENT_SCOPE)
+endfunction()
+
+# git_find_commit(<variable> <revision>): the commit that the revision names in
+# the checkout, or an empty string when it names none.
+function(git_find_commit variable revision)
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" rev-parse --verify --quiet "${revision}^{commit}"
+        WORKING_DIRECTORY "${SOURCE_DIR}"
+        OUTPUT_VARIABLE commit
+        OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
         RESULT_VARIABLE result
     )
     if(NOT result EQUAL 0)
-        set(output "")
+        set(commit "")
     endif()
-    set(${variable} "${output}" PARENT_SCOPE)
+    set(${variable} "${commit}" PARENT_SCOPE)
 endfunction()
 
 # delete_stamps(): deletes stamps of the external project, so that all its
@@ -96,12 +109,12 @@ elseif(NOT ACTION STREQUAL "reset")
 endif()
 
 if(TARGET_COMMIT STREQUAL "")
-    git_output(commit rev-parse --verify --quiet "@{upstream}^{commit}")
+    git_find_commit(commit "@{upstream}")
     if(commit STREQUAL "")
         git_output(commit rev-parse HEAD)
     endif()
 else()
-    git_output(commit rev-parse --verify --quiet "${TARGET_COMMIT}^{commit}")
+    git_find_commit(commit "${TARGET_COMMIT}")
     if(commit STREQUAL "")
         message(FATAL_ERROR "Commit not found for '${NAME}': ${TARGET_COMMIT}")
     endif()

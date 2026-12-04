@@ -284,12 +284,25 @@ jobs:
         env:
           LLVM_FULL_VERSION: ${{ needs.sources.outputs.llvm_full_version }}
         run: |
-          revision() { awk -v source="$1" '$1 == source { print substr($2, 1, 9) }' revisions.txt; }
+          revision() {
+            local commit
+            commit="$(awk -v source="$1" '$1 == source { print substr($2, 1, 9) }' revisions.txt)"
+            if [[ -z "${commit}" ]]; then
+              echo "No commit of $1 in revisions.txt" >&2
+              exit 1
+            fi
+            echo "${commit}"
+          }
+          # Each revision is assigned first, so that a missing one stops the step.
+          llvm_revision="$(revision llvm)"
+          mpv_revision="$(revision mpv)"
+          ffmpeg_revision="$(revision ffmpeg)"
+          libplacebo_revision="$(revision libplacebo)"
           tag="$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short=7 HEAD)"
-          notes="**LLVM**: [${LLVM_FULL_VERSION}](https://github.com/llvm/llvm-project/commit/$(revision llvm))
-          **mpv**: [$(revision mpv)](https://github.com/mpv-player/mpv/commit/$(revision mpv))
-          **FFmpeg**: [$(revision ffmpeg)](https://github.com/FFmpeg/FFmpeg/commit/$(revision ffmpeg))
-          **libplacebo**: [$(revision libplacebo)](https://github.com/haasn/libplacebo/commit/$(revision libplacebo))
+          notes="**LLVM**: [${LLVM_FULL_VERSION}](https://github.com/llvm/llvm-project/commit/${llvm_revision})
+          **mpv**: [${mpv_revision}](https://github.com/mpv-player/mpv/commit/${mpv_revision})
+          **FFmpeg**: [${ffmpeg_revision}](https://github.com/FFmpeg/FFmpeg/commit/${ffmpeg_revision})
+          **libplacebo**: [${libplacebo_revision}](https://github.com/haasn/libplacebo/commit/${libplacebo_revision})
           **Workflow**: [${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
           gh release create "${tag}" release/*.7z revisions.txt --target "${GITHUB_SHA}" --title "$(date -u '+%Y-%m-%d %H:%M')" --notes "${notes}"
 

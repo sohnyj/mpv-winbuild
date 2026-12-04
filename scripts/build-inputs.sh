@@ -39,6 +39,10 @@ rust_channel_url=https://static.rust-lang.org/dist/channel-rust-stable.toml
 rust_version="$(curl -fsSL "${rust_channel_url}" | awk -F '"' '
   /^\[pkg\.rust\]/ { found = 1 }
   found && /^version = / { print $2; found = 0 }')"
+if [[ -z "${rust_version}" ]]; then
+  echo "No rust version in ${rust_channel_url}" >&2
+  exit 1
+fi
 mingw_w64_trees=()
 for dir in mingw-w64-crt mingw-w64-headers mingw-w64-libraries/winpthreads; do
   mingw_w64_trees+=("${dir} $(git -C "${mingw_w64_source}" rev-parse "HEAD:${dir}")")
