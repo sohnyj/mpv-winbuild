@@ -14,6 +14,10 @@
 #   update  fetch, then reset
 # Does nothing without a checkout, which the clone step makes.
 
+if(NOT DEFINED TARGET_COMMIT)
+    set(TARGET_COMMIT "")
+endif()
+
 if(NOT EXISTS "${SOURCE_DIR}/.git")
     return()
 endif()
