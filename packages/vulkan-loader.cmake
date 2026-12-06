@@ -22,5 +22,4 @@ add_git_steps(vulkan-loader
         /*
         !/docs/
         !/tests/"
-    COMMIT 47fb7ffc516c6b3338bb498729fc712cc8d17222
 )

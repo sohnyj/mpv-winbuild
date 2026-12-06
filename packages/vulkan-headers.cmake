@@ -15,5 +15,4 @@ add_git_steps(vulkan-headers
     REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
     BRANCH main
     CLONE_FLAGS "--filter=tree:0"
-    COMMIT d277a0a3cda9c682708c93279f0c72cd6b0ae3f3
 )
