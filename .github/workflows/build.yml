@@ -289,7 +289,7 @@ jobs:
           notes="**LLVM**: [${LLVM_FULL_VERSION}](https://github.com/llvm/llvm-project/commit/$(revision llvm))
           **mpv**: [$(revision mpv)](https://github.com/mpv-player/mpv/commit/$(revision mpv))
           **FFmpeg**: [$(revision ffmpeg)](https://github.com/FFmpeg/FFmpeg/commit/$(revision ffmpeg))
-          **libplacebo**: [$(revision libplacebo)](https://github.com/haasn/libplacebo/commit/$(revision libplacebo))
+          **libplacebo**: [$(revision libplacebo)](https://code.videolan.org/videolan/libplacebo/-/commit/$(revision libplacebo))
           **Workflow**: [${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
           gh release create "${tag}" release/*.7z revisions.txt --target "${GITHUB_SHA}" --title "$(date -u '+%Y-%m-%d %H:%M')" --notes "${notes}"
 
