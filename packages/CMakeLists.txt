@@ -14,7 +14,6 @@ set(packages
     lcms2
     libiconv
     libjpeg-turbo
-    libpsl
     libsoxr
     libudfread
     libunibreak
@@ -24,6 +23,7 @@ set(packages
     nghttp2
     nghttp3
     nv-codec-headers
+    publicsuffix
     spirv-cross
     spirv-headers
     spirv-tools
@@ -38,6 +38,7 @@ set(packages
     libarchive
     libjxl
     libpng
+    libpsl
     libxml2
     openssl
     shaderc

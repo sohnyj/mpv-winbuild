@@ -76,7 +76,7 @@ add_git_steps(<name> REPOSITORY <url> BRANCH <branch>
     - [amf-headers](https://github.com/GPUOpen-LibrariesAndSDKs/AMF)
     - [brotli](https://github.com/google/brotli)
     - [bzip2](https://sourceware.org/git/bzip2.git)
-    - [curl](https://github.com/curl/curl) (with [c-ares](https://github.com/c-ares/c-ares), [libpsl](https://github.com/rockdaboot/libpsl), [nghttp2](https://github.com/nghttp2/nghttp2), [nghttp3](https://github.com/ngtcp2/nghttp3), [ngtcp2](https://github.com/ngtcp2/ngtcp2))
+    - [curl](https://github.com/curl/curl) (with [c-ares](https://github.com/c-ares/c-ares), [libpsl](https://github.com/rockdaboot/libpsl), [publicsuffix](https://github.com/publicsuffix/list), [nghttp2](https://github.com/nghttp2/nghttp2), [nghttp3](https://github.com/ngtcp2/nghttp3), [ngtcp2](https://github.com/ngtcp2/ngtcp2))
     - [dav1d](https://code.videolan.org/videolan/dav1d)
     - [ffmpeg](https://github.com/FFmpeg/FFmpeg)
     - [freetype](https://github.com/freetype/freetype)

@@ -1,6 +1,8 @@
 # Only the library is built, and only the devel tag (library, header, .pc) is
 # installed, as the psl tool is added unconditionally.
 ExternalProject_Add(libpsl
+    DEPENDS
+        publicsuffix
     DOWNLOAD_COMMAND ""
     UPDATE_COMMAND ""
     SOURCE_DIR ${SOURCE_DIR}
@@ -14,6 +16,7 @@ ExternalProject_Add(libpsl
         -Db_lto=true
         -Db_lto_mode=${LTO_MODE}
         -Db_ndebug=true
+        -Dpsl_file=${PUBLICSUFFIX_SOURCE_DIR}/public_suffix_list.dat
         -Druntime=no
         -Dtests=false
     BUILD_COMMAND ${MESON_EXECUTABLE} compile -C <BINARY_DIR> psl:static_library
@@ -30,6 +33,5 @@ add_git_steps(libpsl
         /*
         !/fuzz/
         !/tests/"
-    SUBMODULES
-        list
+    SUBMODULES ""
 )
