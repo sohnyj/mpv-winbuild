@@ -99,14 +99,18 @@ if(ACTION STREQUAL "record")
 endif()
 
 if(ACTION STREQUAL "update")
-    # An unreachable remote leaves the checkout at the commits it has.
-    execute_process(
-        COMMAND "${GIT_EXECUTABLE}" fetch --no-recurse-submodules
-        WORKING_DIRECTORY "${SOURCE_DIR}"
-        RESULT_VARIABLE result
-    )
+    foreach(attempt RANGE 1 3)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" fetch --no-recurse-submodules
+            WORKING_DIRECTORY "${SOURCE_DIR}"
+            RESULT_VARIABLE result
+        )
+        if(result EQUAL 0)
+            break()
+        endif()
+    endforeach()
     if(NOT result EQUAL 0)
-        message(WARNING "Failed to fetch repository for '${NAME}'")
+        message(FATAL_ERROR "Failed to fetch repository for '${NAME}'")
     endif()
 elseif(NOT ACTION STREQUAL "reset")
     message(FATAL_ERROR "Unknown ACTION: ${ACTION}")
