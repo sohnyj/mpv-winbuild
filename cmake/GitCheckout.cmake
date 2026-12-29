@@ -9,11 +9,11 @@
 #           <STAMP_DIR>/<NAME>-gitpatches.cmake with its patch flags
 #   record  write the checked-out commit to <STAMP_DIR>/<NAME>-commit.txt
 #   reset   discard changes to the checkout, check out the target commit,
-#           delete the build directory and stamps when the source was patched
-#           without a recorded commit or at another commit, bring submodules to
+#           empty the build directory and record the commit when it differs from
+#           the recorded one, bring submodules to
 #           <STAMP_DIR>/<NAME>-gitsubmodules.cmake, and apply patches
 #   update  fetch unless the checkout has TARGET_COMMIT, then reset, also
-#           deleting the build directory and stamps of an unfinished build
+#           emptying the build directory of an unfinished build
 # Does nothing without a checkout, which the clone step makes.
 
 if(NOT DEFINED TARGET_COMMIT)
@@ -56,8 +56,8 @@ function(git_find_commit variable revision)
     set(${variable} "${commit}" PARENT_SCOPE)
 endfunction()
 
-# delete_build_directory(): deletes what an unfinished build left.
-function(delete_build_directory)
+# empty_build_directory(): deletes what an unfinished build left.
+function(empty_build_directory)
     cmake_path(IS_PREFIX SOURCE_DIR "${BINARY_DIR}" build_in_checkout)
     if(build_in_checkout)
         execute_process(
@@ -67,21 +67,8 @@ function(delete_build_directory)
         )
     else()
         file(REMOVE_RECURSE "${BINARY_DIR}")
+        file(MAKE_DIRECTORY "${BINARY_DIR}")
     endif()
-endfunction()
-
-# delete_stamps(): deletes stamps of the external project, so that all its
-# steps run again. Stamps are the empty files of STAMP_DIR, since
-# ExternalProject creates them by touching. An empty log there is deleted with
-# them.
-function(delete_stamps)
-    file(GLOB files LIST_DIRECTORIES false "${STAMP_DIR}/*")
-    foreach(file IN LISTS files)
-        file(SIZE "${file}" size)
-        if(size EQUAL 0)
-            file(REMOVE "${file}")
-        endif()
-    endforeach()
 endfunction()
 
 # apply_patches(): applies patches with patch flags, in order, to the checkout,
@@ -110,7 +97,7 @@ endif()
 
 if(ACTION STREQUAL "record")
     git_output(commit rev-parse HEAD)
-    file(WRITE "${commit_file}" "${commit}\n")
+    file(CONFIGURE OUTPUT "${commit_file}" CONTENT "${commit}\n" @ONLY)
     return()
 endif()
 
@@ -151,27 +138,18 @@ else()
     endif()
 endif()
 
-# Steps after patch ran on the recorded commit as downloaded. They are invalid
-# when no commit is recorded or the target commit differs, and deletion_reason
-# names the case. A download that runs again, as the clone step makes it do when
-# its options or the source directory change, reruns them through their
-# dependencies.
-set(patch_stamp "${STAMP_DIR}/${NAME}-patch")
-set(deletion_reason "")
-if(EXISTS "${patch_stamp}")
-    set(recorded_commit "")
-    if(EXISTS "${commit_file}")
-        file(STRINGS "${commit_file}" recorded_commit LIMIT_COUNT 1)
-    endif()
-    if(recorded_commit STREQUAL "")
-        set(deletion_reason "no recorded commit")
-    elseif(NOT recorded_commit STREQUAL commit)
-        set(deletion_reason "commit changed ${recorded_commit} -> ${commit}")
+# Steps from apply-patches on depend on the commit file, so writing it runs them
+# again.
+set(rebuild_reason "")
+if(EXISTS "${commit_file}")
+    file(STRINGS "${commit_file}" recorded_commit LIMIT_COUNT 1)
+    if(NOT recorded_commit STREQUAL commit)
+        set(rebuild_reason "commit changed ${recorded_commit} -> ${commit}")
     elseif(ACTION STREQUAL "update")
         # clean-after-install empties the build directory of a finished build.
         file(GLOB build_files "${BINARY_DIR}/*")
         if(build_files AND NOT BINARY_DIR STREQUAL SOURCE_DIR)
-            set(deletion_reason "last build did not finish")
+            set(rebuild_reason "last build did not finish")
         endif()
     endif()
 endif()
@@ -181,12 +159,11 @@ execute_process(
     WORKING_DIRECTORY "${SOURCE_DIR}"
     COMMAND_ERROR_IS_FATAL ANY
 )
-if(NOT deletion_reason STREQUAL "")
-    message(STATUS "Deleting build directory and stamps for '${NAME}': ${deletion_reason}")
-    delete_build_directory()
-    delete_stamps()
+if(NOT rebuild_reason STREQUAL "")
+    message(STATUS "Emptying build directory for '${NAME}': ${rebuild_reason}")
+    empty_build_directory()
+    file(WRITE "${commit_file}" "${commit}\n")
 endif()
-file(WRITE "${commit_file}" "${commit}\n")
 include("${CMAKE_CURRENT_LIST_DIR}/GitSubmodules.cmake")
 include("${STAMP_DIR}/${NAME}-gitsubmodules.cmake")
 git_update_submodules("${GIT_EXECUTABLE}" "${SOURCE_DIR}" ${init_submodules} ${submodules})

@@ -16,14 +16,14 @@
 #   Step target <name>-force-update: fetch if needed, move the checkout to
 #   COMMIT, else to its commit in SOURCE_REVISIONS_FILE, else to its upstream
 #   branch, update SUBMODULES and deinitialize other submodules as clone does,
-#   delete the build directory and stamps when the checkout was patched and
-#   its commit changed since or its last build did not finish, and apply
+#   empty the build directory and run the steps from apply-patches on again
+#   when its commit changed or its last build did not finish, and apply
 #   PATCHES as apply-patches does.
 #   Step record-commit, after download: record the commit for force-update.
 #   Step apply-patches, after record-commit and before patch: discard changes
 #   to the checkout and apply PATCHES with git apply and PATCH_FLAGS, in order.
 #   Relative paths are relative to the current source directory. Runs again
-#   when the patch files or PATCH_FLAGS change.
+#   when the recorded commit, the patch files or PATCH_FLAGS change.
 #   Target property GIT_REPOSITORY: REPOSITORY.
 #   Target property GIT_RESET_COMMAND: command that discards changes to the
 #   checkout, checks out the target commit and applies PATCHES, for
@@ -144,13 +144,14 @@ function(add_git_steps name)
         DEPENDERS patch
         INDEPENDENT TRUE
         COMMAND ${CMAKE_COMMAND} ${checkout_definitions} -D ACTION=record -P ${checkout_script}
+        BYPRODUCTS "${stamp_dir}/${name}-commit.txt"
         LOG 1
     )
 
     ExternalProject_Add_Step(${name} apply-patches
         DEPENDEES record-commit
         DEPENDERS patch
-        DEPENDS "${patches_file}" ${patches}
+        DEPENDS "${stamp_dir}/${name}-commit.txt" "${patches_file}" ${patches}
         INDEPENDENT TRUE
         COMMAND ${CMAKE_COMMAND} ${checkout_definitions} -D ACTION=patch -P ${checkout_script}
         LOG 1
