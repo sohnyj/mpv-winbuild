@@ -11,7 +11,7 @@
 #           delete stamps when the source was patched without a recorded commit
 #           or at another commit, bring submodules to
 #           <STAMP_DIR>/<NAME>-gitsubmodules.cmake, and apply patches
-#   update  fetch, then reset
+#   update  fetch unless the checkout has TARGET_COMMIT, then reset
 # Does nothing without a checkout, which the clone step makes.
 
 if(NOT DEFINED TARGET_COMMIT)
@@ -99,18 +99,28 @@ if(ACTION STREQUAL "record")
 endif()
 
 if(ACTION STREQUAL "update")
-    foreach(attempt RANGE 1 3)
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" fetch --no-recurse-submodules
-            WORKING_DIRECTORY "${SOURCE_DIR}"
-            RESULT_VARIABLE result
-        )
-        if(result EQUAL 0)
-            break()
+    # In a partial clone, git would otherwise download a missing commit.
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" --no-lazy-fetch rev-parse --verify --quiet "${TARGET_COMMIT}^{commit}"
+        WORKING_DIRECTORY "${SOURCE_DIR}"
+        OUTPUT_QUIET
+        ERROR_QUIET
+        RESULT_VARIABLE lookup_result
+    )
+    if(TARGET_COMMIT STREQUAL "" OR NOT lookup_result EQUAL 0)
+        foreach(attempt RANGE 1 3)
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" fetch --no-recurse-submodules
+                WORKING_DIRECTORY "${SOURCE_DIR}"
+                RESULT_VARIABLE result
+            )
+            if(result EQUAL 0)
+                break()
+            endif()
+        endforeach()
+        if(NOT result EQUAL 0)
+            message(FATAL_ERROR "Failed to fetch repository for '${NAME}'")
         endif()
-    endforeach()
-    if(NOT result EQUAL 0)
-        message(FATAL_ERROR "Failed to fetch repository for '${NAME}'")
     endif()
 elseif(NOT ACTION STREQUAL "reset")
     message(FATAL_ERROR "Unknown ACTION: ${ACTION}")

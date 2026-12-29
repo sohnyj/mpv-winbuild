@@ -12,9 +12,9 @@
 #   source directory or SUBMODULES change, and clones again when the
 #   checkout has another origin or branch. force-update checks out a changed
 #   COMMIT.
-#   Step target <name>-force-update: fetch, move the checkout to COMMIT, else
-#   to its commit in SOURCE_REVISIONS_FILE, else to its upstream branch,
-#   update SUBMODULES and deinitialize other submodules as clone does,
+#   Step target <name>-force-update: fetch if needed, move the checkout to
+#   COMMIT, else to its commit in SOURCE_REVISIONS_FILE, else to its upstream
+#   branch, update SUBMODULES and deinitialize other submodules as clone does,
 #   delete stamps when the checkout was patched and its commit changed
 #   since, and apply PATCHES as apply-patches does.
 #   Step record-commit, after download: record the commit for force-update.
