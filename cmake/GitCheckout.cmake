@@ -157,8 +157,8 @@ endif()
 # Steps after patch ran on the recorded commit as downloaded. They are invalid
 # when no commit is recorded or the target commit differs, and deletion_reason
 # names the case. A download that runs again, as the clone step makes it do when
-# the repository, branch, source directory or submodules change, reruns them
-# through their dependencies.
+# its options or the source directory change, reruns them through their
+# dependencies.
 set(patch_stamp "${STAMP_DIR}/${NAME}-patch")
 set(deletion_reason "")
 if(EXISTS "${patch_stamp}")

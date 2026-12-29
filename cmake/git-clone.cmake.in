@@ -1,10 +1,10 @@
 # Clone script of @name@, run by its clone step. An existing checkout of the
-# branch of the repository is kept, since the sources directory is shared
-# between build directories and restored from the workflow's sources cache, and
-# the force-update step moves the checkout to its target commit. Kept or cloned,
-# the checkout gets the submodules of the configuration. A clone is made in
-# <source directory>.partial and renamed when it is complete, so that the
-# checkout of an interrupted clone is not kept.
+# branch of the repository is kept if it was cloned with the same options, since
+# the sources directory is shared between build directories and restored from
+# the workflow's sources cache, and the force-update step moves the checkout to
+# its target commit. Kept or cloned, the checkout gets the submodules of the
+# configuration. A clone is made in <source directory>.partial and renamed when
+# it is complete, so that the checkout of an interrupted clone is not kept.
 
 include([==[@submodules_script@]==])
 include([==[@submodules_file@]==])
@@ -15,6 +15,7 @@ set(branch [==[@arg_BRANCH@]==])
 set(clone_flags [==[@clone_flags@]==])
 set(clone_post_command [==[@clone_post_command@]==])
 set(commit [==[@arg_COMMIT@]==])
+set(clone_options "${clone_flags};${clone_post_command}")
 
 if(EXISTS "${source_dir}/.git")
     execute_process(
@@ -27,7 +28,13 @@ if(EXISTS "${source_dir}/.git")
         OUTPUT_VARIABLE checked_out_branch
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
-    if(origin STREQUAL repository AND checked_out_branch STREQUAL branch)
+    execute_process(
+        COMMAND [==[@GIT_EXECUTABLE@]==] -C "${source_dir}" config --get mpv-winbuild.cloneOptions
+        OUTPUT_VARIABLE checkout_clone_options
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(origin STREQUAL repository AND checked_out_branch STREQUAL branch
+        AND checkout_clone_options STREQUAL clone_options)
         git_update_submodules([==[@GIT_EXECUTABLE@]==] "${source_dir}" ${init_submodules} ${submodules})
         return()
     endif()
@@ -70,4 +77,9 @@ if(NOT commit STREQUAL "")
     )
 endif()
 git_update_submodules([==[@GIT_EXECUTABLE@]==] "${partial_source_dir}" ${init_submodules} ${submodules})
+execute_process(
+    COMMAND [==[@GIT_EXECUTABLE@]==] config mpv-winbuild.cloneOptions "${clone_options}"
+    WORKING_DIRECTORY "${partial_source_dir}"
+    COMMAND_ERROR_IS_FATAL ANY
+)
 file(RENAME "${partial_source_dir}" "${source_dir}")

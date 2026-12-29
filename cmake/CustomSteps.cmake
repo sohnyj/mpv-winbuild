@@ -8,9 +8,10 @@
 #   Step clone, before download: clone BRANCH of REPOSITORY with
 #   CLONE_FLAGS, run git with CLONE_POST_COMMAND, reset to COMMIT and update
 #   SUBMODULES (all of them when not given, none when given as ""), and
-#   deinitialize other submodules. Runs again when REPOSITORY, BRANCH, the
-#   source directory or SUBMODULES change, and clones again when the
-#   checkout has another origin or branch. force-update checks out a changed
+#   deinitialize other submodules. Runs again when REPOSITORY, BRANCH,
+#   CLONE_FLAGS, CLONE_POST_COMMAND, the source directory or SUBMODULES
+#   change, and clones again when the checkout has another origin, branch,
+#   CLONE_FLAGS or CLONE_POST_COMMAND. force-update checks out a changed
 #   COMMIT.
 #   Step target <name>-force-update: fetch if needed, move the checkout to
 #   COMMIT, else to its commit in SOURCE_REVISIONS_FILE, else to its upstream
@@ -117,7 +118,7 @@ function(add_git_steps name)
     configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/git-clone.cmake.in" "${stamp_dir}/${name}-gitclone.cmake" @ONLY)
     file(CONFIGURE
         OUTPUT "${stamp_dir}/${name}-gitsource.txt"
-        CONTENT "repository=@arg_REPOSITORY@\nbranch=@arg_BRANCH@\nsource_dir=@source_dir@\ninit_submodules=@init_submodules@\nsubmodules=@arg_SUBMODULES@\n"
+        CONTENT "repository=@arg_REPOSITORY@\nbranch=@arg_BRANCH@\nclone_flags=@clone_flags@\nclone_post_command=@clone_post_command@\nsource_dir=@source_dir@\ninit_submodules=@init_submodules@\nsubmodules=@arg_SUBMODULES@\n"
         @ONLY
     )
 
