@@ -94,7 +94,7 @@ add_git_steps(<name> REPOSITORY <url> BRANCH <branch>
     - [libunibreak](https://github.com/adah1972/libunibreak)
     - [libvpl](https://github.com/intel/libvpl)
     - [libxml2](https://github.com/GNOME/libxml2)
-    - [libzimg](https://github.com/sekrit-twc/zimg) (with [graphengine](https://github.com/sekrit-twc/graphengine))
+    - [libzimg](https://github.com/sekrit-twc/zimg)
     - [luajit](https://github.com/LuaJIT/LuaJIT)
     - [mpv](https://github.com/mpv-player/mpv)
     - [nv-codec-headers](https://github.com/FFmpeg/nv-codec-headers)
