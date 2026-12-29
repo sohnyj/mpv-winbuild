@@ -10,7 +10,7 @@ ExternalProject_Add(lcms2
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
         -Dtests=disabled
     BUILD_COMMAND ${MESON_EXECUTABLE} compile -C <BINARY_DIR>

@@ -15,7 +15,7 @@ ExternalProject_Add(freetype
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
         -Dbrotli=enabled
         -Dbzip2=disabled

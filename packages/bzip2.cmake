@@ -8,7 +8,7 @@ ExternalProject_Add(bzip2
         AR=${TARGET_TRIPLE}-ar
         CC=${TARGET_TRIPLE}-clang
         RANLIB=${TARGET_TRIPLE}-ranlib
-        "CFLAGS=-D_FILE_OFFSET_BITS=64 -O3 -flto=${LTO_MODE}"
+        "CFLAGS=-D_FILE_OFFSET_BITS=64 -O3 -flto=thin"
     BUILD_IN_SOURCE 1
     INSTALL_COMMAND ${CMAKE_COMMAND} -E copy <SOURCE_DIR>/bzlib.h ${SYSROOT_DIR}/include/bzlib.h
         COMMAND ${CMAKE_COMMAND} -E copy <SOURCE_DIR>/libbz2.a ${SYSROOT_DIR}/lib/libbz2.a

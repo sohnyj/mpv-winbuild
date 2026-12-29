@@ -10,7 +10,7 @@ ExternalProject_Add(libudfread
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
     BUILD_COMMAND ${MESON_EXECUTABLE} compile -C <BINARY_DIR>
     INSTALL_COMMAND ${MESON_EXECUTABLE} install -C <BINARY_DIR>

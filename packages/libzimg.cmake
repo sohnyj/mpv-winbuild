@@ -8,7 +8,7 @@ ExternalProject_Add(libzimg
             --host=${TARGET_TRIPLE}
             --prefix=${SYSROOT_DIR}
             --disable-shared
-            "CXXFLAGS=-O3 -flto=${LTO_MODE}"
+            "CXXFLAGS=-O3 -flto=thin"
     BUILD_COMMAND ${MAKE}
     INSTALL_COMMAND ${MAKE} install
     LOG_DOWNLOAD 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1

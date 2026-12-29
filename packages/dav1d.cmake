@@ -10,7 +10,7 @@ ExternalProject_Add(dav1d
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
         -Denable_tests=false
         -Denable_tools=false

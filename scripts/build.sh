@@ -62,7 +62,6 @@ configure() {
     -DPACKAGE_CPU_FLAGS="-march=${march} -mtune=${mtune}" \
     -DPACKAGE_RUST_CPU_FLAGS="-C target-cpu=${march}" \
     -DRUNTIME_CPU_FLAGS="-march=${RUNTIME_MARCH} -mtune=${RUNTIME_MTUNE}" \
-    -DLTO_MODE="${LTO_MODE}" \
     -DMAKE_JOBS="$(nproc)" \
     -DCCACHE_DIR="${base_dir}/ccache" \
     -DSOURCES_DIR="${base_dir}/sources" \

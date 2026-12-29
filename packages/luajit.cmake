@@ -8,7 +8,7 @@ set(luajit_make_variables
     PREFIX=${SYSROOT_DIR}
     TARGET_SYS=Windows
     "CCOPT=-O3 -fomit-frame-pointer"
-    TARGET_CFLAGS=-flto=${LTO_MODE}
+    TARGET_CFLAGS=-flto=thin
     BUILDMODE=static
     FILE_T=luajit.exe
     INSTALL_DEP=src/luajit.exe

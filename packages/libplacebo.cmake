@@ -17,7 +17,7 @@ ExternalProject_Add(libplacebo
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
         -Dd3d11=enabled
         -Ddemos=false

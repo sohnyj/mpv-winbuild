@@ -12,7 +12,7 @@ ExternalProject_Add(openssl
         --cross-compile-prefix=${TARGET_TRIPLE}-
         --prefix=${SYSROOT_DIR}
         --libdir=lib
-        -flto=${LTO_MODE}
+        -flto=thin
         CC=clang
         mingw64
         enable-brotli

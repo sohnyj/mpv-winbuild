@@ -63,7 +63,7 @@ ExternalProject_Add(ffmpeg
         --enable-libvpl
         --enable-libxml2
         --enable-libzimg
-        --enable-lto=${LTO_MODE}
+        --enable-lto=thin
         --enable-lzma
         --enable-mediafoundation
         --enable-nvdec

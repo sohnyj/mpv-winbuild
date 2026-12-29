@@ -14,7 +14,7 @@ ExternalProject_Add(libpsl
         --prefix=${SYSROOT_DIR}
         --wrap-mode=nofallback
         -Db_lto=true
-        -Db_lto_mode=${LTO_MODE}
+        -Db_lto_mode=thin
         -Db_ndebug=true
         -Dpsl_file=${PUBLICSUFFIX_SOURCE_DIR}/public_suffix_list.dat
         -Druntime=no
