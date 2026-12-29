@@ -75,6 +75,8 @@ jobs:
         run: |
           scripts/build.sh --sources-only
           cp "build/${PACKAGE_MARCH}/revisions.txt" revisions.txt
+          filters_commit="$(git ls-remote --exit-code https://github.com/sohnyj/cropdetect-filters.git refs/heads/main | cut -f 1)"
+          echo "ffmpeg-cropdetect-filters ${filters_commit}" >> revisions.txt
 
       - name: Upload revisions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
