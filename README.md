@@ -34,7 +34,7 @@ Autobuild runs daily at UTC 00:00.
 
 | Script | Purpose |
 | ------ | ------- |
-| `install-dependencies.sh` | Install build tools. |
+| `install-dependencies.sh` | Install or upgrade build tools. |
 | `build.sh` | Update sources and build runtimes and packages for a CPU into `build/<march>/sysroot`. |
 | `build-inputs.sh` | Print inputs that stamps do not track. `build.sh` empties the build directory when they change. |
 | `package.sh` | Pack `mpv.exe`, `mpv.com` and `ffmpeg.exe` into `release/*.7z`. |

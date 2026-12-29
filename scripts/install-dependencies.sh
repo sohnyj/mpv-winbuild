@@ -1,5 +1,6 @@
 #!/bin/bash
-# Install the host tools needed to build mpv-winbuild on Ubuntu 26.04.
+# Install or upgrade the host tools needed to build mpv-winbuild on Ubuntu
+# 26.04.
 #
 # Usage: install-dependencies.sh [--llvm-version <major>]
 #   --llvm-version <major>  apt.llvm.org major version (default: LLVM_VERSION of
@@ -76,5 +77,4 @@ sudo apt-get install -y \
   pkgconf \
   python3
 
-pipx install cmake
-pipx install meson
+pipx upgrade --install cmake meson
