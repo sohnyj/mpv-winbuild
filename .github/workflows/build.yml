@@ -30,11 +30,6 @@ defaults:
 jobs:
   sources:
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      actions: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     outputs:
       target_triple: ${{ steps.defaults.outputs.target_triple }}
       llvm_version: ${{ steps.defaults.outputs.llvm_version }}
@@ -89,27 +84,14 @@ jobs:
           if-no-files-found: error
 
       - name: Save sources
-        id: save_sources
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources
           key: ${{ steps.defaults.outputs.sources_key }}
 
-      - name: Delete older sources caches
-        if: ${{ steps.save_sources.outcome == 'success' }}
-        env:
-          KEY_PREFIX: ${{ steps.defaults.outputs.sources_key_prefix }}
-          KEY: ${{ steps.defaults.outputs.sources_key }}
-        run: |
-          gh cache list --key "${KEY_PREFIX}" --limit 100 --json key --jq '.[].key | select(. != env.KEY)' \
-            | xargs -r -n 1 gh cache delete
-
   build:
     needs: sources
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      actions: write
     strategy:
       fail-fast: false
       matrix:
@@ -126,12 +108,10 @@ jobs:
             ref: cropdetect
     continue-on-error: ${{ matrix.ref != null }}
     env:
-      GH_TOKEN: ${{ github.token }}
       MARCH: ${{ matrix.march }}
       MTUNE: ${{ matrix.mtune }}
       BUILD_DIR: build/${{ matrix.march }}
       LOGS_DIR: ${{ needs.sources.outputs.target_triple }}-logs-${{ matrix.march }}
-      # Caches of this CPU, from which older ones are deleted.
       BUILD_CACHE_PREFIX: ${{ needs.sources.outputs.target_triple }}-build-${{ matrix.march }}-
       CCACHE_CACHE_PREFIX: ${{ needs.sources.outputs.target_triple }}-ccache-${{ matrix.march }}-
       LLVM_KEY: llvm${{ needs.sources.outputs.llvm_version }}
@@ -226,7 +206,6 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save build
-        id: save_build
         if: ${{ always() && steps.build.conclusion != 'skipped' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -234,28 +213,11 @@ jobs:
           key: ${{ steps.cache_keys.outputs.build_key }}
 
       - name: Save ccache
-        id: save_ccache
         if: ${{ always() && steps.build.conclusion != 'skipped' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ccache
           key: ${{ steps.cache_keys.outputs.ccache_key }}
-
-      - name: Delete older build caches
-        if: ${{ always() && steps.save_build.outcome == 'success' }}
-        env:
-          KEY: ${{ steps.cache_keys.outputs.build_key }}
-        run: |
-          gh cache list --key "${BUILD_CACHE_PREFIX}" --limit 100 --json key --jq '.[].key | select(. != env.KEY)' \
-            | xargs -r -n 1 gh cache delete
-
-      - name: Delete older ccache caches
-        if: ${{ always() && steps.save_ccache.outcome == 'success' }}
-        env:
-          KEY: ${{ steps.cache_keys.outputs.ccache_key }}
-        run: |
-          gh cache list --key "${CCACHE_CACHE_PREFIX}" --limit 100 --json key --jq '.[].key | select(. != env.KEY)' \
-            | xargs -r -n 1 gh cache delete
 
   release:
     needs: [sources, build]
@@ -299,3 +261,22 @@ jobs:
             | sort -r -V \
             | tail -n +31 \
             | xargs -r -n 1 gh release delete --cleanup-tag --yes
+
+  # Not in build, whose upstream code could read the token.
+  cleanup:
+    needs: [sources, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TARGET_TRIPLE: ${{ needs.sources.outputs.target_triple }}
+    steps:
+      # The pattern matches the end of the cache keys of sources and build.
+      - name: Keep latest cache of each group
+        run: |
+          gh cache list --key "${TARGET_TRIPLE}-" --ref "${GITHUB_REF}" --limit 100 --json id,key,createdAt \
+            --jq 'group_by(.key | sub("-(llvm.*|[0-9]+)$"; ""))[] | sort_by(.createdAt) | .[:-1][].id' \
+            | xargs -r -n 1 gh cache delete
