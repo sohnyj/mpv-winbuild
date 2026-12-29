@@ -1,6 +1,7 @@
 # cmake -D ACTION=<patch|record|reset|update> -D GIT_EXECUTABLE=<git>
-#       -D NAME=<name> -D SOURCE_DIR=<directory> -D STAMP_DIR=<directory>
-#       [-D TARGET_COMMIT=<commit>] -P GitCheckout.cmake
+#       -D NAME=<name> -D SOURCE_DIR=<directory> -D BINARY_DIR=<directory>
+#       -D STAMP_DIR=<directory> [-D TARGET_COMMIT=<commit>]
+#       -P GitCheckout.cmake
 #
 # Keeps the git checkout of external project NAME at its target commit, which is
 # TARGET_COMMIT, or the tip of its upstream branch when TARGET_COMMIT is empty.
@@ -8,10 +9,11 @@
 #           <STAMP_DIR>/<NAME>-gitpatches.cmake with its patch flags
 #   record  write the checked-out commit to <STAMP_DIR>/<NAME>-commit.txt
 #   reset   discard changes to the checkout, check out the target commit,
-#           delete stamps when the source was patched without a recorded commit
-#           or at another commit, bring submodules to
+#           delete the build directory and stamps when the source was patched
+#           without a recorded commit or at another commit, bring submodules to
 #           <STAMP_DIR>/<NAME>-gitsubmodules.cmake, and apply patches
-#   update  fetch unless the checkout has TARGET_COMMIT, then reset
+#   update  fetch unless the checkout has TARGET_COMMIT, then reset, also
+#           deleting the build directory and stamps of an unfinished build
 # Does nothing without a checkout, which the clone step makes.
 
 if(NOT DEFINED TARGET_COMMIT)
@@ -52,6 +54,20 @@ function(git_find_commit variable revision)
         set(commit "")
     endif()
     set(${variable} "${commit}" PARENT_SCOPE)
+endfunction()
+
+# delete_build_directory(): deletes what an unfinished build left.
+function(delete_build_directory)
+    cmake_path(IS_PREFIX SOURCE_DIR "${BINARY_DIR}" build_in_checkout)
+    if(build_in_checkout)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" clean -d --force --quiet -x
+            WORKING_DIRECTORY "${SOURCE_DIR}"
+            COMMAND_ERROR_IS_FATAL ANY
+        )
+    else()
+        file(REMOVE_RECURSE "${BINARY_DIR}")
+    endif()
 endfunction()
 
 # delete_stamps(): deletes stamps of the external project, so that all its
@@ -154,6 +170,12 @@ if(EXISTS "${patch_stamp}")
         set(deletion_reason "no recorded commit")
     elseif(NOT recorded_commit STREQUAL commit)
         set(deletion_reason "commit changed ${recorded_commit} -> ${commit}")
+    elseif(ACTION STREQUAL "update")
+        # clean-after-install empties the build directory of a finished build.
+        file(GLOB build_files "${BINARY_DIR}/*")
+        if(build_files AND NOT BINARY_DIR STREQUAL SOURCE_DIR)
+            set(deletion_reason "last build did not finish")
+        endif()
     endif()
 endif()
 
@@ -163,7 +185,8 @@ execute_process(
     COMMAND_ERROR_IS_FATAL ANY
 )
 if(NOT deletion_reason STREQUAL "")
-    message(STATUS "Deleting stamps for '${NAME}': ${deletion_reason}")
+    message(STATUS "Deleting build directory and stamps for '${NAME}': ${deletion_reason}")
+    delete_build_directory()
     delete_stamps()
 endif()
 file(WRITE "${commit_file}" "${commit}\n")

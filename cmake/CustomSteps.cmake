@@ -15,8 +15,9 @@
 #   Step target <name>-force-update: fetch if needed, move the checkout to
 #   COMMIT, else to its commit in SOURCE_REVISIONS_FILE, else to its upstream
 #   branch, update SUBMODULES and deinitialize other submodules as clone does,
-#   delete stamps when the checkout was patched and its commit changed
-#   since, and apply PATCHES as apply-patches does.
+#   delete the build directory and stamps when the checkout was patched and
+#   its commit changed since or its last build did not finish, and apply
+#   PATCHES as apply-patches does.
 #   Step record-commit, after download: record the commit for force-update.
 #   Step apply-patches, after record-commit and before patch: discard changes
 #   to the checkout and apply PATCHES with git apply and PATCH_FLAGS, in order.
@@ -55,7 +56,7 @@ function(add_git_steps name)
     if(arg_UNPARSED_ARGUMENTS OR arg_KEYWORDS_MISSING_VALUES OR NOT arg_REPOSITORY OR NOT arg_BRANCH)
         message(FATAL_ERROR "add_git_steps(${name}): give REPOSITORY and BRANCH, and a value after each keyword")
     endif()
-    ExternalProject_Get_Property(${name} SOURCE_DIR STAMP_DIR)
+    ExternalProject_Get_Property(${name} BINARY_DIR SOURCE_DIR STAMP_DIR)
     set(stamp_dir "${STAMP_DIR}")
     set(source_dir "${SOURCE_DIR}")
     get_property(revision GLOBAL PROPERTY "SOURCE_REVISION_${name}")
@@ -87,6 +88,7 @@ function(add_git_steps name)
         -D "GIT_EXECUTABLE=${GIT_EXECUTABLE}"
         -D "NAME=${name}"
         -D "SOURCE_DIR=${source_dir}"
+        -D "BINARY_DIR=${BINARY_DIR}"
         -D "STAMP_DIR=${stamp_dir}"
         -D "TARGET_COMMIT=${target_commit}"
     )
