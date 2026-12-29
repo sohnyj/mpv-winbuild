@@ -113,10 +113,8 @@ add_git_steps(<name> REPOSITORY <url> BRANCH <branch>
 
 ## Acknowledgements
 
-The `CLONE_FLAGS`, `CLONE_POST_COMMAND` and `COMMIT` options of `add_git_steps`
-and the steps that clean an external project and move a git checkout to its
-target commit are modeled on
-[shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake).
+The clone options, update and cleanup steps of external projects are based on
+ideas of [shinchiro/mpv-winbuild-cmake](https://github.com/shinchiro/mpv-winbuild-cmake).
 
 ## License
 
