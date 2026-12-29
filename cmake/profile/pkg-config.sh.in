@@ -2,4 +2,5 @@
 # Query only packages installed into the sysroot, for static linking.
 PKG_CONFIG_LIBDIR="@SYSROOT_DIR@/lib/pkgconfig:@SYSROOT_DIR@/share/pkgconfig"
 export PKG_CONFIG_LIBDIR
+unset PKG_CONFIG_PATH
 exec "@PKGCONF_EXECUTABLE@" --static "$@"
