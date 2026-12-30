@@ -22,5 +22,6 @@ add_git_steps(libvpl
         /*
         !/api/tests/
         !/doc/
+        !/examples/*/
         !/libvpl/test/"
 )

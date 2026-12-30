@@ -23,5 +23,6 @@ add_git_steps(highway
     CLONE_FLAGS "--sparse --filter=tree:0"
     CLONE_POST_COMMAND "sparse-checkout set --no-cone
         /*
-        !/g3doc/"
+        !/g3doc/
+        !/hwy/contrib/testdata/"
 )
