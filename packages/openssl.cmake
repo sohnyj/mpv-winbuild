@@ -32,12 +32,12 @@ ExternalProject_Add(openssl
         no-cmp
         no-cms
         no-ct
+        no-des
         no-dh
         no-docs
         no-dsa
         no-dso
         no-ec2m
-        no-err
         no-filenames
         no-gost
         no-hmac-drbg-kdf
@@ -49,7 +49,6 @@ ExternalProject_Add(openssl
         no-krb5kdf
         no-legacy
         no-md4
-        no-mdc2
         no-multiblock
         no-nextprotoneg
         no-ocb
@@ -63,6 +62,7 @@ ExternalProject_Add(openssl
         no-seed
         no-shared
         no-siphash
+        no-slh-dsa
         no-sm3
         no-sm4
         no-snmpkdf
@@ -75,6 +75,8 @@ ExternalProject_Add(openssl
         no-tls1-method
         no-tls1_1-method
         no-ts
+        no-turboshake
+        no-ui-console
         no-whirlpool
         no-x942kdf
         no-x963kdf
