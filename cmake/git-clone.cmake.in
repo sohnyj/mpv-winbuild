@@ -16,6 +16,7 @@ set(clone_flags [==[@clone_flags@]==])
 set(clone_post_command [==[@clone_post_command@]==])
 set(commit [==[@arg_COMMIT@]==])
 set(clone_options "${clone_flags};${clone_post_command}")
+set(clone_options_key "@PROJECT_NAME@.cloneOptions")
 
 if(EXISTS "${source_dir}/.git")
     execute_process(
@@ -29,7 +30,7 @@ if(EXISTS "${source_dir}/.git")
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
     execute_process(
-        COMMAND [==[@GIT_EXECUTABLE@]==] -C "${source_dir}" config --get mpv-winbuild.cloneOptions
+        COMMAND [==[@GIT_EXECUTABLE@]==] -C "${source_dir}" config --get "${clone_options_key}"
         OUTPUT_VARIABLE checkout_clone_options
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
@@ -78,7 +79,7 @@ if(NOT commit STREQUAL "")
 endif()
 git_update_submodules([==[@GIT_EXECUTABLE@]==] "${partial_source_dir}" ${init_submodules} ${submodules})
 execute_process(
-    COMMAND [==[@GIT_EXECUTABLE@]==] config mpv-winbuild.cloneOptions "${clone_options}"
+    COMMAND [==[@GIT_EXECUTABLE@]==] config "${clone_options_key}" "${clone_options}"
     WORKING_DIRECTORY "${partial_source_dir}"
     COMMAND_ERROR_IS_FATAL ANY
 )
